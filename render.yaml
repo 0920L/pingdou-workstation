@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: pindu-workstation
+    runtime: node
+    buildCommand: npm install
+    startCommand: node server.js
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 3000
+      # 在 Render 后台手动填写 neon.tech 的连接字符串
+      # 格式：postgresql://user:pass@host/db?sslmode=require
+      - key: DATABASE_URL
+        sync: false

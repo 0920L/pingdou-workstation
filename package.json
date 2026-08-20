@@ -1,0 +1,16 @@
+{
+  "name": "pindu-workstation",
+  "version": "3.0.0",
+  "description": "拼豆工作台 - 全栈应用（前端 + 后端 + PostgreSQL 云数据库）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=14"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "pg": "^8.23.0"
+  }
+}

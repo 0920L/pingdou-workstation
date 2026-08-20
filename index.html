@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>拼豆工作台</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="拼豆工作台">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#6366f1">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20180%20180'%3E%3Crect%20width='180'%20height='180'%20rx='40'%20fill='%236366f1'/%3E%3Ctext%20x='90'%20y='120'%20font-size='100'%20text-anchor='middle'%3E🧩%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --primary: #6366f1;
+  --primary-light: #e0e7ff;
+  --primary-dark: #4f46e5;
+  --accent: #f59e0b;
+  --success: #10b981;
+  --success-light: #d1fae5;
+  --warning: #f59e0b;
+  --warning-light: #fef3c7;
+  --danger: #ef4444;
+  --danger-light: #fee2e2;
+  --info: #3b82f6;
+  --info-light: #dbeafe;
+  --bg: #f3f4f6;
+  --card: #ffffff;
+  --text: #1f2937;
+  --text-secondary: #4b5563;
+  --muted: #9ca3af;
+  --border: #e5e7eb;
+  --border-dark: #d1d5db;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow: 0 4px 6px -1px rgba(0,0,0,0.08), 0 2px 4px -2px rgba(0,0,0,0.05);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.05);
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ========== Header ========== */
+.app-header {
+  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  color: white;
+  padding: 16px 24px;
+  box-shadow: var(--shadow);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.app-title {
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-stats {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.stat-pill .num {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+/* ========== Tabs ========== */
+.tab-nav {
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  position: sticky;
+  top: 61px;
+  z-index: 90;
+}
+
+.tab-nav-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  gap: 4px;
+}
+
+.tab-btn {
+  padding: 12px 20px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-secondary);
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  font-weight: 500;
+}
+
+.tab-btn:hover { color: var(--primary); background: var(--primary-light); }
+
+.tab-btn.active {
+  color: var(--primary-dark);
+  border-bottom-color: var(--primary);
+  font-weight: 600;
+}
+
+/* ========== Main Content ========== */
+.main-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 20px 24px;
+}
+
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* ========== Toolbar ========== */
+.toolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.search-input, .filter-select {
+  padding: 8px 14px;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  background: var(--card);
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.search-input { flex: 1; min-width: 200px; max-width: 400px; }
+.search-input:focus, .filter-select:focus { border-color: var(--primary); }
+
+/* ========== Buttons ========== */
+.btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+.btn-primary:hover { background: var(--primary-dark); }
+
+.btn-secondary {
+  background: var(--border);
+  color: var(--text-secondary);
+}
+.btn-secondary:hover { background: var(--border-dark); }
+
+.btn-success { background: var(--success); color: white; }
+.btn-success:hover { filter: brightness(0.9); }
+
+.btn-danger { background: var(--danger); color: white; }
+.btn-danger:hover { filter: brightness(0.9); }
+
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn-icon {
+  padding: 4px 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  border-radius: 4px;
+  transition: background 0.15s;
+}
+.btn-icon:hover { background: var(--border); }
+
+/* ========== Table ========== */
+.table-wrap {
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: auto;
+  border: 1px solid var(--border);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th {
+  background: #f9fafb;
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-bottom: 2px solid var(--border);
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+
+tr:hover td { background: #f9fafb; }
+
+.text-right { text-align: right; }
+.text-center { text-align: center; }
+.text-muted { color: var(--muted); }
+.text-bold { font-weight: 600; }
+.profit-positive { color: var(--success); font-weight: 600; }
+
+/* ========== Badges ========== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.badge-pending { background: var(--info-light); color: #1e40af; }
+.badge-progress { background: var(--warning-light); color: #92400e; }
+.badge-shipped { background: #cffafe; color: #155e75; }
+.badge-received { background: var(--success-light); color: #065f46; }
+.badge-returned { background: var(--danger-light); color: #991b1b; }
+
+.badge-urgent { background: var(--danger-light); color: #991b1b; }
+.badge-warning { background: var(--warning-light); color: #92400e; }
+.badge-normal { background: var(--success-light); color: #065f46; }
+.badge-overdue { background: #7f1d1d; color: #fef2f2; }
+
+/* returned row styling */
+tr.returned-row td { opacity: 0.55; }
+tr.returned-row .profit-positive { text-decoration: line-through; color: var(--danger); }
+tr.returned-row .text-bold { text-decoration: line-through; }
+
+/* ========== Blueprint Thumbnail ========== */
+.blueprint-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  object-fit: cover;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  transition: transform 0.15s;
+}
+.blueprint-thumb:hover { transform: scale(1.1); border-color: var(--primary); }
+
+.blueprint-placeholder {
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  background: var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  color: var(--muted);
+}
+
+/* ========== Modal ========== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 1000;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 40px 20px;
+  overflow-y: auto;
+}
+
+.modal-overlay.show { display: flex; }
+
+.modal {
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 640px;
+  margin: auto;
+}
+
+.modal-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-header h2 { font-size: 18px; font-weight: 600; }
+
+.modal-body { padding: 24px; max-height: 65vh; overflow-y: auto; }
+
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* ========== Forms ========== */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-group { display: flex; flex-direction: column; gap: 4px; }
+.form-group.full { grid-column: 1 / -1; }
+
+.form-group label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  padding: 8px 12px;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+  font-family: inherit;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus { border-color: var(--primary); }
+
+.form-group textarea { resize: vertical; min-height: 60px; }
+
+/* ========== Blueprint Viewer ========== */
+.blueprint-viewer {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 2000;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+}
+
+.blueprint-viewer.show { display: flex; }
+
+.blueprint-viewer img {
+  max-width: 90vw;
+  max-height: 85vh;
+  border-radius: 8px;
+}
+
+.blueprint-viewer .close-btn {
+  position: absolute;
+  top: 16px;
+  right: 24px;
+  color: white;
+  font-size: 28px;
+  cursor: pointer;
+  background: rgba(255,255,255,0.1);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ========== Tasks ========== */
+.task-date-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  background: var(--card);
+  padding: 14px 20px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+
+.task-date-bar .date-display {
+  font-size: 18px;
+  font-weight: 600;
+  min-width: 180px;
+}
+
+.task-progress {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--success);
+  border-radius: 4px;
+  transition: width 0.3s;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.task-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  transition: box-shadow 0.15s;
+}
+
+.task-card:hover { box-shadow: var(--shadow); }
+
+.task-card.done { opacity: 0.6; }
+.task-card.done .task-desc { text-decoration: line-through; }
+
+.task-checkbox {
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border-dark);
+  border-radius: 50%;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+}
+
+.task-checkbox.checked {
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.task-checkbox.checked::after {
+  content: '\2713';
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.task-info { flex: 1; }
+.task-desc { font-weight: 500; margin-bottom: 4px; }
+.task-meta { font-size: 12px; color: var(--muted); display: flex; gap: 12px; flex-wrap: wrap; }
+
+.task-order-link {
+  display: inline-block;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.task-actions { display: flex; gap: 4px; }
+
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--muted);
+}
+
+.empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+.empty-state .hint { font-size: 13px; margin-top: 4px; }
+
+/* ========== Stats ========== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.stat-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+}
+
+.stat-card .label {
+  font-size: 13px;
+  color: var(--muted);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stat-card .value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.stat-card .sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.stat-card.profit .value { color: var(--success); }
+.stat-card.cost .value { color: var(--danger); }
+
+.chart-section {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.chart-section h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.bar-chart { display: flex; flex-direction: column; gap: 10px; }
+
+.bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar-label {
+  width: 120px;
+  font-size: 13px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.bar-track {
+  flex: 1;
+  height: 24px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+  font-size: 12px;
+  color: white;
+  font-weight: 600;
+  transition: width 0.4s ease;
+}
+
+.bar-val { width: 70px; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+
+/* ========== Settings ========== */
+.settings-card {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.settings-card h3 {
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  gap: 16px;
+}
+
+.settings-row p { font-size: 13px; color: var(--text-secondary); }
+
+/* ========== Toast ========== */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--text);
+  color: white;
+  padding: 12px 20px;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-lg);
+  z-index: 3000;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.2s;
+  pointer-events: none;
+  font-size: 14px;
+}
+
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* ========== Status Select in Table ========== */
+.status-select {
+  padding: 4px 8px;
+  border: 1px solid var(--border-dark);
+  border-radius: 4px;
+  font-size: 12px;
+  cursor: pointer;
+  outline: none;
+}
+
+/* ========== Responsive ========== */
+@media (max-width: 768px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .header-stats { width: 100%; }
+  .main-content { padding: 12px; }
+  th, td { padding: 6px 8px; font-size: 12px; }
+}
+
+/* scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+/* hidden file input */
+.file-input-wrapper { position: relative; }
+.file-input-wrapper input[type=file] {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+}
+.file-input-wrapper .file-btn {
+  display: inline-block;
+  padding: 8px 14px;
+  background: var(--border);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+  transition: background 0.15s;
+}
+.file-input-wrapper .file-btn:hover { background: var(--border-dark); }
+
+.blueprint-preview {
+  margin-top: 8px;
+}
+.blueprint-preview img {
+  max-width: 200px;
+  max-height: 200px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+
+.blueprint-input-row { display: flex; gap: 8px; align-items: flex-start; }
+.blueprint-input-row .form-group { flex: 1; }
+
+/* ========== Sync Indicator ========== */
+.sync-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  margin-left: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  vertical-align: middle;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sync-badge.synced { background: rgba(34,197,94,0.25); color: #bbf7d0; border: 1px solid rgba(34,197,94,0.4); }
+.sync-badge.syncing { background: rgba(245,158,11,0.25); color: #fde68a; border: 1px solid rgba(245,158,11,0.4); animation: pulse 1s infinite; }
+.sync-badge.offline { background: rgba(100,116,139,0.25); color: #cbd5e1; border: 1px solid rgba(100,116,139,0.4); }
+.sync-badge.error { background: rgba(239,68,68,0.25); color: #fecaca; border: 1px solid rgba(239,68,68,0.4); }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+.sync-server-info {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.sync-server-info h3 { margin: 0 0 8px; font-size: 15px; }
+.sync-server-info .info-row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px; color: var(--text-secondary); }
+.sync-server-info .info-row strong { color: var(--text-primary); }
+
+@media (max-width: 768px) {
+  .sync-badge { font-size: 10px; padding: 2px 8px; margin-left: 6px; }
+}
+
+/* Cloud Config Form */
+.cloud-config { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.cloud-config label { font-size: 13px; font-weight: 600; display: block; margin-bottom: 4px; color: var(--text-primary); }
+.cloud-config input { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; margin-bottom: 8px; box-sizing: border-box; font-family: inherit; }
+.cloud-config input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 2px rgba(99,102,241,0.15); }
+.cloud-config .btn-row { display: flex; gap: 8px; }
+.cloud-config .help-text { font-size: 12px; color: var(--text-tertiary); margin: 10px 0 0; line-height: 1.7; }
+.cloud-config code { background: var(--bg); padding: 2px 6px; border-radius: 4px; font-size: 11px; }
+.cloud-config .step-badge { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 50%; background: var(--primary); color: #fff; font-size: 11px; font-weight: 700; margin-right: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ========== Header ========== -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="app-title">🧩 拼豆工作台 <span id="syncBadge" class="sync-badge offline" onclick="manualSync()" title="点击手动同步">📴 离线</span></div>
+    <div class="header-stats">
+      <div class="stat-pill">📦 待制作 <span class="num" id="hp-pending">0</span></div>
+      <div class="stat-pill">🚚 待发货 <span class="num" id="hp-shipping">0</span></div>
+      <div class="stat-pill">✅ 已签收 <span class="num" id="hp-received">0</span></div>
+      <div class="stat-pill">↩️ 已退货 <span class="num" id="hp-returned">0</span></div>
+      <div class="stat-pill">💰 本月利润 ¥<span class="num" id="hp-profit">0</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ========== Tab Nav ========== -->
+<nav class="tab-nav">
+  <div class="tab-nav-inner">
+    <button class="tab-btn active" data-tab="orders" onclick="switchTab('orders')">📋 订单管理</button>
+    <button class="tab-btn" data-tab="tasks" onclick="switchTab('tasks')">✅ 每日任务</button>
+    <button class="tab-btn" data-tab="stats" onclick="switchTab('stats')">📊 统计报表</button>
+    <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">⚙️ 设置</button>
+  </div>
+</nav>
+
+<!-- ========== Main ========== -->
+<div class="main-content">
+
+  <!-- ===== Orders Tab ===== -->
+  <div class="tab-panel active" id="panel-orders">
+    <div class="toolbar">
+      <input class="search-input" type="text" id="searchInput" placeholder="🔍 搜索客户名 / 产品名 / 订单号..." oninput="renderOrders()">
+      <select class="filter-select" id="statusFilter" onchange="renderOrders()">
+        <option value="">全部状态</option>
+        <option value="pending">待制作</option>
+        <option value="progress">制作中</option>
+        <option value="shipped">已发货</option>
+        <option value="received">已签收</option>
+        <option value="returned">已退货</option>
+      </select>
+      <button class="btn btn-primary" onclick="openOrderModal()">＋ 新增订单</button>
+    </div>
+    <div class="table-wrap">
+      <table id="ordersTable">
+        <thead>
+          <tr>
+            <th>订单号</th>
+            <th>客户</th>
+            <th>下单时间</th>
+            <th>发货截止</th>
+            <th>产品</th>
+            <th>烫法</th>
+            <th>图纸</th>
+            <th>特殊要求</th>
+            <th>状态</th>
+            <th class="text-right">售价</th>
+            <th class="text-right">成本</th>
+            <th class="text-right">利润</th>
+            <th>操作</th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+    </div>
+    <div class="empty-state" id="ordersEmpty" style="display:none">
+      <div class="icon">📦</div>
+      <div>暂无订单，点击「新增订单」开始记录吧</div>
+    </div>
+  </div>
+
+  <!-- ===== Tasks Tab ===== -->
+  <div class="tab-panel" id="panel-tasks">
+    <div class="task-date-bar">
+      <button class="btn-icon" onclick="changeTaskDate(-1)">◀</button>
+      <div class="date-display" id="taskDateDisplay"></div>
+      <button class="btn-icon" onclick="changeTaskDate(1)">▶</button>
+      <button class="btn btn-secondary btn-sm" onclick="setTaskDateToday()">今天</button>
+      <div class="task-progress">
+        <span class="text-muted" style="font-size:13px" id="taskProgressText">0 / 0</span>
+        <div class="progress-bar"><div class="progress-fill" id="taskProgressFill" style="width:0%"></div></div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openTaskModal()">＋ 添加任务</button>
+    </div>
+    <div class="task-list" id="taskList"></div>
+    <div class="empty-state" id="tasksEmpty" style="display:none">
+      <div class="icon">🎯</div>
+      <div>今天还没有拼豆任务</div>
+      <div class="hint">点击「添加任务」或从订单页面快速生成</div>
+    </div>
+  </div>
+
+  <!-- ===== Stats Tab ===== -->
+  <div class="tab-panel" id="panel-stats">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="label">💰 总收入</div>
+        <div class="value" id="statRevenue">¥0</div>
+      </div>
+      <div class="stat-card cost">
+        <div class="label">📦 总成本</div>
+        <div class="value" id="statCost">¥0</div>
+      </div>
+      <div class="stat-card profit">
+        <div class="label">📈 总利润</div>
+        <div class="value" id="statProfit">¥0</div>
+        <div class="sub" id="statProfitMargin">利润率 0%</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">📦 总订单</div>
+        <div class="value" id="statTotalOrders">0</div>
+        <div class="sub" id="statAvgProfit">平均利润 ¥0/单</div>
+      </div>
+    </div>
+
+    <div class="chart-section">
+      <h3>订单状态分布</h3>
+      <div class="bar-chart" id="statusChart"></div>
+    </div>
+
+    <div class="chart-section">
+      <h3>产品利润排行 TOP 5</h3>
+      <div class="bar-chart" id="productChart"></div>
+    </div>
+
+    <div class="chart-section">
+      <h3>每日任务完成率（近7天）</h3>
+      <div class="bar-chart" id="taskChart"></div>
+    </div>
+  </div>
+
+  <!-- ===== Settings Tab ===== -->
+  <div class="tab-panel" id="panel-settings">
+    <div class="sync-server-info">
+      <h3>☁️ 云同步设置（Supabase）</h3>
+      <div class="info-row"><span>连接状态</span><strong id="srvStatus">检测中...</strong></div>
+      <div class="info-row"><span>同步模式</span><strong id="srvMode">-</strong></div>
+      <div class="info-row"><span>上次同步</span><strong id="srvLastSync">-</strong></div>
+      <div class="info-row"><span>数据条数</span><strong id="srvDataCount">-</strong></div>
+      <div class="cloud-config">
+        <label>Supabase 项目 URL</label>
+        <input type="text" id="cloudUrlInput" placeholder="https://xxxxx.supabase.co">
+        <label>Supabase Anon Key</label>
+        <input type="text" id="cloudKeyInput" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6...">
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="saveCloudConfig()">💾 保存并连接</button>
+          <button class="btn btn-secondary" onclick="testCloudConfig()">🔌 测试连接</button>
+          <button class="btn btn-secondary" onclick="clearCloudConfig()" style="color:var(--danger)">清除</button>
+        </div>
+        <p class="help-text">
+          <span class="step-badge">1</span>注册 <code>supabase.com</code>（免费，选 Singapore 区域）<br>
+          <span class="step-badge">2</span>左侧 SQL Editor → 粘贴建表 SQL → Run<br>
+          <span class="step-badge">3</span>Settings → API → 复制 <code>Project URL</code> 和 <code>anon public key</code><br>
+          <span class="step-badge">4</span>粘贴到上方输入框 → 保存并连接<br>
+          <br>配置后数据自动同步到云端，多设备实时共享。不配置则使用本地存储。
+        </p>
+      </div>
+    </div>
+    <div class="settings-card">
+      <h3>数据管理</h3>
+      <div class="settings-row">
+        <div>
+          <strong>导出数据</strong>
+          <p>将所有订单和任务数据导出为 JSON 文件，方便备份</p>
+        </div>
+        <button class="btn btn-secondary" onclick="exportData()">📥 导出</button>
+      </div>
+      <div class="settings-row">
+        <div>
+          <strong>导入数据</strong>
+          <p>从 JSON 文件导入数据（会覆盖当前数据）</p>
+        </div>
+        <div class="file-input-wrapper">
+          <label class="file-btn">📤 选择文件</label>
+          <input type="file" accept=".json" onchange="importData(event)">
+        </div>
+      </div>
+      <div class="settings-row">
+        <div>
+          <strong>加载示例数据</strong>
+          <p>加载一组示例订单和任务，方便了解功能（会覆盖当前数据）</p>
+        </div>
+        <button class="btn btn-secondary" onclick="loadSampleData()">📋 加载示例</button>
+      </div>
+      <div class="settings-row">
+        <div>
+          <strong style="color:var(--danger)">清空所有数据</strong>
+          <p>删除全部订单和任务，此操作不可恢复</p>
+        </div>
+        <button class="btn btn-danger" onclick="clearAllData()">🗑️ 清空</button>
+      </div>
+    </div>
+    <div class="settings-card">
+      <h3>关于</h3>
+      <p style="color:var(--text-secondary);font-size:13px;line-height:1.8">
+        🧩 <strong>拼豆工作台</strong> — 专为拼豆代拼 / 成品出售打造的全栈工作台<br>
+        支持两种模式：连接服务器时多设备实时同步，离线时自动切换本地存储<br>
+        支持订单全流程管理：客户信息 → 发货截止 → 烫法 → 图纸 → 特殊要求 → 发货/签收/退货 → 利润核算（退货自动扣除营收）<br>
+        每日任务按日期管理，可关联订单，一键追踪拼豆进度
+      </p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========== Order Modal ========== -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="orderModalTitle">新增订单</h2>
+      <button class="btn-icon" onclick="closeOrderModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="orderForm" onsubmit="return false">
+        <input type="hidden" id="f-id">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>客户名称 *</label>
+            <input type="text" id="f-customer" required placeholder="如：小美">
+          </div>
+          <div class="form-group">
+            <label>订单号</label>
+            <input type="text" id="f-orderNo" placeholder="留空自动生成">
+          </div>
+          <div class="form-group">
+            <label>下单时间 *</label>
+            <input type="datetime-local" id="f-orderTime" required>
+          </div>
+          <div class="form-group">
+            <label>最晚发货时间 *</label>
+            <input type="date" id="f-deadline" required>
+          </div>
+          <div class="form-group">
+            <label>产品名称 *</label>
+            <input type="text" id="f-product" required placeholder="如：皮卡丘（15cm）">
+          </div>
+          <div class="form-group">
+            <label>烫法</label>
+            <input type="text" id="f-iron" placeholder="如：中温轻烫 / 双面重烫 / 不烫">
+          </div>
+          <div class="form-group">
+            <label>售价（元）*</label>
+            <input type="number" id="f-price" required min="0" step="0.01" placeholder="如：68">
+          </div>
+          <div class="form-group">
+            <label>成本（元）</label>
+            <input type="number" id="f-cost" min="0" step="0.01" placeholder="如：25" value="0">
+          </div>
+          <div class="form-group">
+            <label>拼豆数量（粒）</label>
+            <input type="number" id="f-beadCount" min="0" placeholder="如：1200">
+          </div>
+          <div class="form-group">
+            <label>订单状态</label>
+            <select id="f-status">
+              <option value="pending">待制作</option>
+              <option value="progress">制作中</option>
+              <option value="shipped">已发货</option>
+              <option value="received">已签收</option>
+              <option value="returned">已退货</option>
+            </select>
+          </div>
+          <div class="form-group full">
+            <label>特殊要求</label>
+            <textarea id="f-special" placeholder="如：背后加磁铁、颜色偏深、加挂钩..."></textarea>
+          </div>
+          <div class="form-group full">
+            <label>图纸（设计稿/参考图）</label>
+            <div class="blueprint-input-row">
+              <div class="form-group" style="flex:1">
+                <input type="text" id="f-blueprintUrl" placeholder="粘贴图片链接（可选）">
+              </div>
+              <div class="file-input-wrapper">
+                <label class="file-btn">📷 上传图片</label>
+                <input type="file" accept="image/*" onchange="handleBlueprintUpload(event)">
+              </div>
+            </div>
+            <div class="blueprint-preview" id="blueprintPreview"></div>
+          </div>
+          <div class="form-group">
+            <label>发货时间</label>
+            <input type="datetime-local" id="f-shipTime">
+          </div>
+          <div class="form-group">
+            <label>签收时间</label>
+            <input type="datetime-local" id="f-receiveTime">
+          </div>
+          <div class="form-group">
+            <label>退货时间</label>
+            <input type="datetime-local" id="f-returnTime">
+          </div>
+          <div class="form-group full">
+            <label>退货原因</label>
+            <input type="text" id="f-returnReason" placeholder="如：质量问题、客户不满意、尺寸不符...">
+          </div>
+          <div class="form-group full">
+            <label>备注</label>
+            <textarea id="f-notes" placeholder="内部备注..."></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeOrderModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveOrder()">保存订单</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== Task Modal ========== -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <h2>添加拼豆任务</h2>
+      <button class="btn-icon" onclick="closeTaskModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="taskForm" onsubmit="return false">
+        <div class="form-grid">
+          <div class="form-group full">
+            <label>任务日期</label>
+            <input type="date" id="ft-date" required>
+          </div>
+          <div class="form-group full">
+            <label>任务描述 *</label>
+            <input type="text" id="ft-desc" required placeholder="如：完成皮卡丘主体拼豆">
+          </div>
+          <div class="form-group">
+            <label>关联订单</label>
+            <select id="ft-orderId">
+              <option value="">无关联</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>预计拼豆数</label>
+            <input type="number" id="ft-estCount" min="0" placeholder="如：1200">
+          </div>
+          <div class="form-group full">
+            <label>备注</label>
+            <textarea id="ft-notes" placeholder="..."></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeTaskModal()">取消</button>
+      <button class="btn btn-primary" onclick="saveTask()">保存任务</button>
+    </div>
+  </div>
+</div>
+
+<!-- ========== Blueprint Viewer ========== -->
+<div class="blueprint-viewer" id="blueprintViewer" onclick="closeBlueprintViewer()">
+  <span class="close-btn">✕</span>
+  <img id="blueprintViewerImg" src="">
+</div>
+
+<!-- ========== Toast ========== -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// 拼豆工作台 - 核心逻辑
+// ============================================================
+
+const STORAGE_KEY = 'pindu_bean_workstation_v1';
+
+let state = {
+  orders: [],
+  tasks: [],
+  currentTaskDate: formatDate(new Date())
+};
+
+let tempBlueprint = ''; // 临时存储上传的图纸 base64
+
+// ====== 双模式存储：API 优先，localStorage 兜底 ======
+let apiMode = false;        // 是否连上了后端服务器
+let lastSyncTime = null;    // 上次同步时间戳
+let pollTimer = null;       // 轮询定时器
+let savingToServer = false; // 正在往服务器写入
+const POLL_INTERVAL = 5000; // 轮询间隔 5 秒
+
+// ====== 云同步（Supabase）配置 ======
+const CLOUD_URL_KEY = 'pindu_cloud_url';
+const CLOUD_KEY_KEY = 'pindu_cloud_key';
+
+function getCloudConfig() {
+  const url = localStorage.getItem(CLOUD_URL_KEY);
+  const key = localStorage.getItem(CLOUD_KEY_KEY);
+  return (url && key) ? { url: url, key: key } : null;
+}
+
+async function checkCloud() {
+  const cfg = getCloudConfig();
+  if (!cfg) return false;
+  try {
+    const res = await fetch(cfg.url + '/rest/v1/app_state?id=eq.state&select=id', {
+      headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key },
+      signal: AbortSignal.timeout(5000)
+    });
+    return res.ok;
+  } catch(e) { return false; }
+}
+
+async function loadFromCloud() {
+  const cfg = getCloudConfig();
+  if (!cfg) throw new Error('No cloud config');
+  const res = await fetch(cfg.url + '/rest/v1/app_state?id=eq.state&select=data,updated_at', {
+    headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key }
+  });
+  if (!res.ok) throw new Error('Cloud load failed: ' + res.status);
+  const rows = await res.json();
+  if (rows && rows.length > 0) {
+    const d = rows[0].data || {};
+    state.orders = d.orders || [];
+    state.tasks = d.tasks || [];
+    lastSyncTime = rows[0].updated_at || null;
+  }
+}
+
+function syncToCloud() {
+  const cfg = getCloudConfig();
+  if (!cfg) return;
+  savingToServer = true;
+  updateSyncBadge('syncing');
+  fetch(cfg.url + '/rest/v1/app_state', {
+    method: 'POST',
+    headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key, 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' },
+    body: JSON.stringify({ id: 'state', data: { orders: state.orders, tasks: state.tasks } })
+  })
+  .then(res => { if (!res.ok) throw new Error('Sync failed'); lastSyncTime = new Date().toISOString(); updateSyncBadge('synced'); })
+  .catch(() => { updateSyncBadge('error'); })
+  .finally(() => { savingToServer = false; });
+}
+
+async function pollCloud() {
+  if (savingToServer) return;
+  try {
+    const cfg = getCloudConfig();
+    const res = await fetch(cfg.url + '/rest/v1/app_state?id=eq.state&select=data,updated_at', {
+      headers: { 'apikey': cfg.key, 'Authorization': 'Bearer ' + cfg.key },
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!res.ok) return;
+    const rows = await res.json();
+    if (rows && rows.length > 0) {
+      const d = rows[0].data || {};
+      const ua = rows[0].updated_at;
+      if (ua && ua !== lastSyncTime) {
+        state.orders = d.orders || [];
+        state.tasks = d.tasks || [];
+        lastSyncTime = ua;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ orders: state.orders, tasks: state.tasks }));
+        renderOrders();
+        renderTasks();
+        if (document.getElementById('panel-stats').classList.contains('active')) renderStats();
+        updateHeaderStats();
+      }
+    }
+  } catch(e) {}
+}
+
+function saveCloudConfig() {
+  const url = document.getElementById('cloudUrlInput').value.trim();
+  const key = document.getElementById('cloudKeyInput').value.trim();
+  if (!url || !key) { showToast('请填写 URL 和 Key'); return; }
+  localStorage.setItem(CLOUD_URL_KEY, url);
+  localStorage.setItem(CLOUD_KEY_KEY, key);
+  showToast('已保存，正在连接云数据库...');
+  init();
+}
+
+function clearCloudConfig() {
+  localStorage.removeItem(CLOUD_URL_KEY);
+  localStorage.removeItem(CLOUD_KEY_KEY);
+  document.getElementById('cloudUrlInput').value = '';
+  document.getElementById('cloudKeyInput').value = '';
+  apiMode = false;
+  updateSyncBadge('offline');
+  updateServerInfo();
+  showToast('已清除云同步配置，切换到本地存储');
+}
+
+async function testCloudConfig() {
+  const url = document.getElementById('cloudUrlInput').value.trim();
+  const key = document.getElementById('cloudKeyInput').value.trim();
+  if (!url || !key) { showToast('请填写 URL 和 Key'); return; }
+  showToast('正在测试连接...');
+  try {
+    const res = await fetch(url + '/rest/v1/app_state?id=eq.state&select=id', {
+      headers: { 'apikey': key, 'Authorization': 'Bearer ' + key },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (res.ok) showToast('连接成功！数据表已就绪');
+    else showToast('连接失败(' + res.status + ')，请检查 URL、Key 和数据表');
+  } catch(e) { showToast('网络错误，无法连接'); }
+}
+
+// 检测后端是否在线
+async function checkApi() {
+  try {
+    const ctrl = new AbortController();
+    const timeout = setTimeout(() => ctrl.abort(), 2000);
+    const res = await fetch('/api/health', { signal: ctrl.signal });
+    clearTimeout(timeout);
+    if (res.ok) {
+      const data = await res.json();
+      if (data.ok) {
+        apiMode = true;
+        return true;
+      }
+    }
+  } catch(e) { /* 静默失败 */ }
+  apiMode = false;
+  return false;
+}
+
+// 从服务器加载数据
+async function loadFromServer() {
+  const res = await fetch('/api/state');
+  if (!res.ok) throw new Error('Server error');
+  const data = await res.json();
+  state.orders = data.orders || [];
+  state.tasks = data.tasks || [];
+  lastSyncTime = data.updatedAt || null;
+}
+
+// 同步到服务器（后台静默）
+function syncToServer() {
+  if (!apiMode) return;
+  savingToServer = true;
+  updateSyncBadge('syncing');
+  fetch('/api/state', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ orders: state.orders, tasks: state.tasks })
+  })
+  .then(res => res.json())
+  .then(data => {
+    lastSyncTime = data.updatedAt || new Date().toISOString();
+    updateSyncBadge('synced');
+  })
+  .catch(() => {
+    updateSyncBadge('error');
+    // 同步失败，降级到离线模式
+    apiMode = false;
+  })
+  .finally(() => {
+    savingToServer = false;
+  });
+}
+
+// 轮询服务器获取其他设备的更新
+async function pollServer() {
+  if (!apiMode || savingToServer) return;
+  // 如果有弹窗打开（用户正在编辑），跳过本次轮询
+  const orderModal = document.getElementById('orderModal');
+  const taskModal = document.getElementById('taskModal');
+  if ((orderModal && orderModal.style.display !== 'none') ||
+      (taskModal && taskModal.style.display !== 'none')) return;
+
+  // 优先使用云同步轮询
+  if (getCloudConfig()) {
+    await pollCloud();
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/health', { signal: AbortSignal.timeout(2000) });
+    if (!res.ok) { apiMode = false; updateSyncBadge('offline'); return; }
+    const data = await fetch('/api/state').then(r => r.json());
+    if (data.updatedAt && data.updatedAt !== lastSyncTime) {
+      // 服务器有新数据，更新本地
+      state.orders = data.orders || [];
+      state.tasks = data.tasks || [];
+      lastSyncTime = data.updatedAt;
+      // 同时更新 localStorage 缓存
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ orders: state.orders, tasks: state.tasks }));
+      // 重新渲染所有视图
+      renderOrders();
+      renderTasks();
+      if (document.getElementById('stats').style.display !== 'none') renderStats();
+      updateHeaderStats();
+    }
+  } catch(e) { /* 静默失败，下次再试 */ }
+}
+
+// 手动同步（点击同步徽章触发）
+async function manualSync() {
+  const cloud = getCloudConfig();
+  if (cloud) {
+    const cok = await checkCloud();
+    if (cok) {
+      apiMode = true;
+      await loadFromCloud();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ orders: state.orders, tasks: state.tasks }));
+      renderOrders();
+      renderTasks();
+      updateHeaderStats();
+      updateSyncBadge('synced');
+      startPolling();
+      showToast('✅ 已连接云数据库，多设备实时同步');
+    } else {
+      showToast('⚠️ 云数据库连接失败，请检查设置');
+      updateSyncBadge('error');
+    }
+    return;
+  }
+  if (!apiMode) {
+    const ok = await checkApi();
+    if (ok) {
+      showToast('✅ 已连接服务器');
+      await loadFromServer();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ orders: state.orders, tasks: state.tasks }));
+      renderOrders();
+      renderTasks();
+      updateHeaderStats();
+      updateSyncBadge('synced');
+      startPolling();
+    } else {
+      showToast('⚠️ 未检测到服务器，请先启动后端 (node server.js)');
+      updateSyncBadge('offline');
+    }
+  } else {
+    await pollServer();
+    showToast('✅ 已同步最新数据');
+  }
+}
+
+// 更新同步状态徽章
+function updateSyncBadge(status) {
+  const badge = document.getElementById('syncBadge');
+  if (!badge) return;
+  const labels = {
+    synced:  { cls: 'synced',  icon: '🟢', text: '已同步' },
+    syncing: { cls: 'syncing', icon: '🔄', text: '同步中' },
+    offline: { cls: 'offline', icon: '📴', text: '离线' },
+    error:   { cls: 'error',   icon: '⚠️', text: '同步失败' }
+  };
+  const s = labels[status] || labels.offline;
+  badge.className = 'sync-badge ' + s.cls;
+  badge.innerHTML = s.icon + ' ' + s.text;
+}
+
+// 启动轮询
+function startPolling() {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(pollServer, POLL_INTERVAL);
+}
+
+// ====== Storage ======
+async function loadState() {
+  // 1. 优先尝试 Supabase 云同步
+  const cloud = getCloudConfig();
+  if (cloud) {
+    const cok = await checkCloud();
+    if (cok) {
+      try {
+        await loadFromCloud();
+        apiMode = true;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ orders: state.orders, tasks: state.tasks }));
+        updateSyncBadge('synced');
+        startPolling();
+        return;
+      } catch(e) { console.error('Cloud load error:', e); }
+    }
+  }
+  // 2. 再尝试本地服务器
+  const ok = await checkApi();
+  if (ok) {
+    try {
+      await loadFromServer();
+      // 同时写入 localStorage 作为本地缓存
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ orders: state.orders, tasks: state.tasks }));
+      updateSyncBadge('synced');
+      startPolling();
+      return;
+    } catch(e) {
+      console.error('Server load error:', e);
+    }
+  }
+  // 服务器不可用，回退到 localStorage
+  apiMode = false;
+  updateSyncBadge('offline');
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const data = JSON.parse(raw);
+      state.orders = data.orders || [];
+      state.tasks = data.tasks || [];
+    }
+  } catch(e) { console.error('Load error:', e); }
+}
+
+function saveState() {
+  // 始终保存到 localStorage（本地备份）
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      orders: state.orders,
+      tasks: state.tasks
+    }));
+  } catch(e) {
+    showToast('⚠️ 存储失败，可能图片太大');
+    return;
+  }
+  // 云同步优先，否则本地服务器
+  if (getCloudConfig()) {
+    syncToCloud();
+  } else if (apiMode) {
+    syncToServer();
+  }
+}
+
+// ====== Utils ======
+function formatDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${day}`;
+}
+
+function formatDateTime(d) {
+  if (!d) return '';
+  const dt = new Date(d);
+  if (isNaN(dt)) return d;
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth()+1).padStart(2,'0');
+  const day = String(dt.getDate()).padStart(2,'0');
+  const h = String(dt.getHours()).padStart(2,'0');
+  const min = String(dt.getMinutes()).padStart(2,'0');
+  return `${y}-${m}-${day} ${h}:${min}`;
+}
+
+function toLocalDateTimeInput(d) {
+  if (!d) return '';
+  const dt = new Date(d);
+  if (isNaN(dt)) return '';
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth()+1).padStart(2,'0');
+  const day = String(dt.getDate()).padStart(2,'0');
+  const h = String(dt.getHours()).padStart(2,'0');
+  const min = String(dt.getMinutes()).padStart(2,'0');
+  return `${y}-${m}-${day}T${h}:${min}`;
+}
+
+function toLocalDateInput(d) {
+  if (!d) return '';
+  const dt = new Date(d);
+  if (isNaN(dt)) return '';
+  return formatDate(dt);
+}
+
+function formatMoney(n) {
+  return '¥' + Number(n || 0).toFixed(2);
+}
+
+function genId(prefix) {
+  return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2,5).toUpperCase();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
+}
+
+function getDeadlineBadge(deadline) {
+  if (!deadline) return '<span class="text-muted">未设置</span>';
+  const dl = new Date(deadline);
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  dl.setHours(0,0,0,0);
+  const diff = Math.round((dl - now) / 86400000);
+  const dateStr = formatDate(dl);
+  if (diff < 0) return `<span class="badge badge-overdue">⛔ 超时 ${dateStr}</span>`;
+  if (diff <= 1) return `<span class="badge badge-urgent">🔴 紧急 ${dateStr}</span>`;
+  if (diff <= 3) return `<span class="badge badge-warning">🟡 注意 ${dateStr}</span>`;
+  return `<span class="badge badge-normal">🟢 ${dateStr}</span>`;
+}
+
+function getStatusBadge(status) {
+  const map = {
+    pending: { cls: 'badge-pending', text: '待制作', icon: '📦' },
+    progress: { cls: 'badge-progress', text: '制作中', icon: '🔨' },
+    shipped: { cls: 'badge-shipped', text: '已发货', icon: '🚚' },
+    received: { cls: 'badge-received', text: '已签收', icon: '✅' },
+    returned: { cls: 'badge-returned', text: '已退货', icon: '↩️' }
+  };
+  const s = map[status] || map.pending;
+  return `<span class="badge ${s.cls}">${s.icon} ${s.text}</span>`;
+}
+
+// ====== Tab Switching ======
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + tab));
+  if (tab === 'tasks') renderTasks();
+  if (tab === 'stats') renderStats();
+  if (tab === 'settings') updateServerInfo();
+}
+
+// 更新设置页服务器状态卡片
+function updateServerInfo() {
+  const status = document.getElementById('srvStatus');
+  const mode = document.getElementById('srvMode');
+  const lastSync = document.getElementById('srvLastSync');
+  const count = document.getElementById('srvDataCount');
+  if (!status) return;
+
+  // 填充云配置输入框
+  const cloud = getCloudConfig();
+  const urlInput = document.getElementById('cloudUrlInput');
+  const keyInput = document.getElementById('cloudKeyInput');
+  if (urlInput && cloud) urlInput.value = cloud.url;
+  if (keyInput && cloud) keyInput.value = cloud.key;
+
+  if (cloud) {
+    if (apiMode) {
+      status.innerHTML = '<span style="color:var(--success)">🟢 已连接云数据库</span>';
+      mode.textContent = 'Supabase 多设备实时同步';
+    } else {
+      status.innerHTML = '<span style="color:var(--danger)">🔴 已配置但未连接</span>';
+      mode.textContent = '请检查配置或点击测试连接';
+    }
+  } else if (apiMode) {
+    status.innerHTML = '<span style="color:var(--success)">🟢 本地服务器</span>';
+    mode.textContent = '局域网多设备同步';
+  } else {
+    status.innerHTML = '<span style="color:var(--text-tertiary)">📴 离线</span>';
+    mode.textContent = '本地存储 (localStorage)';
+  }
+
+  if (lastSyncTime) {
+    const d = new Date(lastSyncTime);
+    const h = String(d.getHours()).padStart(2,'0');
+    const m = String(d.getMinutes()).padStart(2,'0');
+    const s = String(d.getSeconds()).padStart(2,'0');
+    lastSync.textContent = `${h}:${m}:${s}`;
+  } else {
+    lastSync.textContent = '尚未同步';
+  }
+
+  count.textContent = `${state.orders.length} 订单 / ${state.tasks.length} 任务`;
+}
+
+// ====== Orders ======
+function renderOrders() {
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  const filter = document.getElementById('statusFilter').value;
+  let orders = [...state.orders];
+  if (search) {
+    orders = orders.filter(o =>
+      (o.customer||'').toLowerCase().includes(search) ||
+      (o.product||'').toLowerCase().includes(search) ||
+      (o.orderNo||'').toLowerCase().includes(search)
+    );
+  }
+  if (filter) orders = orders.filter(o => o.status === filter);
+  orders.sort((a,b) => new Date(b.orderTime||0) - new Date(a.orderTime||0));
+
+  const tbody = document.getElementById('ordersBody');
+  const empty = document.getElementById('ordersEmpty');
+
+  if (orders.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    document.querySelector('#panel-orders .table-wrap').style.display = 'none';
+    return;
+  }
+  empty.style.display = 'none';
+  document.querySelector('#panel-orders .table-wrap').style.display = 'block';
+
+  tbody.innerHTML = orders.map(o => {
+    const profit = (Number(o.price)||0) - (Number(o.cost)||0);
+    const isReturned = o.status === 'returned';
+    let bpCell;
+    if (o.blueprint) {
+      bpCell = `<img class="blueprint-thumb" src="${o.blueprint}" onclick="viewBlueprint('${o.blueprint}')" title="点击查看大图">`;
+    } else {
+      bpCell = `<div class="blueprint-placeholder">📄</div>`;
+    }
+    return `<tr class="${isReturned?'returned-row':''}">
+      <td class="text-bold">${escapeHtml(o.orderNo||'-')}</td>
+      <td>${escapeHtml(o.customer||'')}</td>
+      <td class="text-muted">${formatDateTime(o.orderTime)}</td>
+      <td>${isReturned ? '<span class="badge badge-returned">↩️ 已退货</span>' : getDeadlineBadge(o.deadline)}</td>
+      <td>${escapeHtml(o.product||'')}</td>
+      <td><span class="text-muted">${escapeHtml(o.iron||'-')}</span></td>
+      <td>${bpCell}</td>
+      <td>${isReturned && o.returnReason ? `<span class="badge badge-returned" style="font-size:11px">↩️ ${escapeHtml(o.returnReason.length>12?o.returnReason.slice(0,12)+'...':o.returnReason)}</span>` : (o.special ? `<span style="font-size:12px">${escapeHtml(o.special.length>15?o.special.slice(0,15)+'...':o.special)}</span>` : '<span class="text-muted">-</span>')}</td>
+      <td>
+        <select class="status-select" onchange="changeOrderStatus('${o.id}', this.value)">
+          <option value="pending" ${o.status==='pending'?'selected':''}>待制作</option>
+          <option value="progress" ${o.status==='progress'?'selected':''}>制作中</option>
+          <option value="shipped" ${o.status==='shipped'?'selected':''}>已发货</option>
+          <option value="received" ${o.status==='received'?'selected':''}>已签收</option>
+          <option value="returned" ${o.status==='returned'?'selected':''}>已退货</option>
+        </select>
+      </td>
+      <td class="text-right text-bold">${formatMoney(o.price)}</td>
+      <td class="text-right text-muted">${formatMoney(o.cost)}</td>
+      <td class="text-right ${isReturned?'text-muted':'profit-positive'}" style="${isReturned?'text-decoration:line-through':''}">${formatMoney(isReturned?0:profit)}</td>
+      <td>
+        <button class="btn-icon" onclick="openOrderModal('${o.id}')" title="编辑">✏️</button>
+        <button class="btn-icon" onclick="quickAddTask('${o.id}')" title="加入今日任务">🎯</button>
+        <button class="btn-icon" onclick="deleteOrder('${o.id}')" title="删除">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function openOrderModal(id) {
+  const modal = document.getElementById('orderModal');
+  const form = document.getElementById('orderForm');
+  form.reset();
+  tempBlueprint = '';
+  document.getElementById('blueprintPreview').innerHTML = '';
+
+  if (id) {
+    const o = state.orders.find(x => x.id === id);
+    if (!o) return;
+    document.getElementById('orderModalTitle').textContent = '编辑订单';
+    document.getElementById('f-id').value = o.id;
+    document.getElementById('f-customer').value = o.customer || '';
+    document.getElementById('f-orderNo').value = o.orderNo || '';
+    document.getElementById('f-orderTime').value = toLocalDateTimeInput(o.orderTime);
+    document.getElementById('f-deadline').value = toLocalDateInput(o.deadline);
+    document.getElementById('f-product').value = o.product || '';
+    document.getElementById('f-iron').value = o.iron || '';
+    document.getElementById('f-price').value = o.price || '';
+    document.getElementById('f-cost').value = o.cost || 0;
+    document.getElementById('f-beadCount').value = o.beadCount || '';
+    document.getElementById('f-status').value = o.status || 'pending';
+    document.getElementById('f-special').value = o.special || '';
+    document.getElementById('f-blueprintUrl').value = (o.blueprint && !o.blueprint.startsWith('data:')) ? o.blueprint : '';
+    if (o.blueprint && o.blueprint.startsWith('data:')) {
+      tempBlueprint = o.blueprint;
+      document.getElementById('blueprintPreview').innerHTML = `<img src="${o.blueprint}">`;
+    }
+    document.getElementById('f-shipTime').value = toLocalDateTimeInput(o.shipTime);
+    document.getElementById('f-receiveTime').value = toLocalDateTimeInput(o.receiveTime);
+    document.getElementById('f-returnTime').value = toLocalDateTimeInput(o.returnTime);
+    document.getElementById('f-returnReason').value = o.returnReason || '';
+    document.getElementById('f-notes').value = o.notes || '';
+  } else {
+    document.getElementById('orderModalTitle').textContent = '新增订单';
+    document.getElementById('f-id').value = '';
+    document.getElementById('f-orderTime').value = toLocalDateTimeInput(new Date());
+    const dl = new Date(); dl.setDate(dl.getDate()+3);
+    document.getElementById('f-deadline').value = formatDate(dl);
+    document.getElementById('f-cost').value = 0;
+  }
+  modal.classList.add('show');
+}
+
+function closeOrderModal() {
+  document.getElementById('orderModal').classList.remove('show');
+}
+
+function saveOrder() {
+  const id = document.getElementById('f-id').value;
+  const customer = document.getElementById('f-customer').value.trim();
+  const product = document.getElementById('f-product').value.trim();
+  const orderTime = document.getElementById('f-orderTime').value;
+  const deadline = document.getElementById('f-deadline').value;
+
+  if (!customer) { showToast('请填写客户名称'); return; }
+  if (!product) { showToast('请填写产品名称'); return; }
+  if (!orderTime) { showToast('请选择下单时间'); return; }
+  if (!deadline) { showToast('请选择发货截止日期'); return; }
+
+  const blueprintUrl = document.getElementById('f-blueprintUrl').value.trim();
+  const blueprint = tempBlueprint || blueprintUrl || '';
+
+  const orderData = {
+    customer,
+    orderNo: document.getElementById('f-orderNo').value.trim() || genId('PD'),
+    orderTime,
+    deadline,
+    product,
+    iron: document.getElementById('f-iron').value,
+    price: Number(document.getElementById('f-price').value) || 0,
+    cost: Number(document.getElementById('f-cost').value) || 0,
+    beadCount: Number(document.getElementById('f-beadCount').value) || 0,
+    status: document.getElementById('f-status').value,
+    special: document.getElementById('f-special').value.trim(),
+    blueprint,
+    shipTime: document.getElementById('f-shipTime').value,
+    receiveTime: document.getElementById('f-receiveTime').value,
+    returnTime: document.getElementById('f-returnTime').value,
+    returnReason: document.getElementById('f-returnReason').value.trim(),
+    notes: document.getElementById('f-notes').value.trim()
+  };
+
+  if (id) {
+    const idx = state.orders.findIndex(o => o.id === id);
+    if (idx >= 0) {
+      state.orders[idx] = { ...state.orders[idx], ...orderData };
+      showToast('✅ 订单已更新');
+    }
+  } else {
+    orderData.id = genId('ord');
+    orderData.createdAt = new Date().toISOString();
+    state.orders.push(orderData);
+    showToast('✅ 订单已创建');
+  }
+  saveState();
+  closeOrderModal();
+  renderOrders();
+  updateHeaderStats();
+}
+
+function deleteOrder(id) {
+  if (!confirm('确定删除这个订单吗？关联的任务不会被删除。')) return;
+  state.orders = state.orders.filter(o => o.id !== id);
+  saveState();
+  renderOrders();
+  updateHeaderStats();
+  showToast('订单已删除');
+}
+
+function changeOrderStatus(id, status) {
+  const o = state.orders.find(x => x.id === id);
+  if (!o) return;
+  o.status = status;
+  if (status === 'shipped' && !o.shipTime) {
+    o.shipTime = new Date().toISOString();
+  }
+  if (status === 'received' && !o.receiveTime) {
+    o.receiveTime = new Date().toISOString();
+  }
+  if (status === 'returned' && !o.returnTime) {
+    o.returnTime = new Date().toISOString();
+  }
+  saveState();
+  renderOrders();
+  updateHeaderStats();
+  showToast(status === 'returned' ? '已标记退货，营收利润已扣除' : '状态已更新');
+}
+
+function handleBlueprintUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    showToast('⚠️ 图片太大（>2MB），建议压缩后再上传');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = e => {
+    tempBlueprint = e.target.result;
+    document.getElementById('blueprintPreview').innerHTML = `<img src="${tempBlueprint}">`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function viewBlueprint(src) {
+  document.getElementById('blueprintViewerImg').src = src;
+  document.getElementById('blueprintViewer').classList.add('show');
+}
+
+function closeBlueprintViewer() {
+  document.getElementById('blueprintViewer').classList.remove('show');
+}
+
+// ====== Tasks ======
+function setTaskDateToday() {
+  state.currentTaskDate = formatDate(new Date());
+  renderTasks();
+}
+
+function changeTaskDate(delta) {
+  const d = new Date(state.currentTaskDate);
+  d.setDate(d.getDate() + delta);
+  state.currentTaskDate = formatDate(d);
+  renderTasks();
+}
+
+function renderTasks() {
+  const date = state.currentTaskDate;
+  const d = new Date(date);
+  const weekDays = ['日','一','二','三','四','五','六'];
+  const today = formatDate(new Date());
+  let label = `${formatDate(d)} 周${weekDays[d.getDay()]}`;
+  if (date === today) label += '（今天）';
+  document.getElementById('taskDateDisplay').textContent = label;
+
+  let tasks = state.tasks.filter(t => t.date === date);
+  tasks.sort((a,b) => (a.done?1:0) - (b.done?1:0) || (a.createdAt||'').localeCompare(b.createdAt||''));
+
+  const list = document.getElementById('taskList');
+  const empty = document.getElementById('tasksEmpty');
+
+  if (tasks.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+  } else {
+    empty.style.display = 'none';
+    list.innerHTML = tasks.map(t => {
+      const order = t.orderId ? state.orders.find(o => o.id === t.orderId) : null;
+      const orderLink = order ? `<span class="task-order-link">📦 ${escapeHtml(order.customer)} - ${escapeHtml(order.product)}</span>` : '';
+      const iron = order ? `<span>熨烫：${escapeHtml(order.iron||'-')}</span>` : '';
+      const bead = t.estCount ? `<span>目标 ${t.estCount} 粒</span>` : '';
+      const deadline = order ? `<span>截止 ${escapeHtml(formatDate(new Date(order.deadline)))}</span>` : '';
+      const bp = order && order.blueprint ? `<span style="color:var(--primary);cursor:pointer;text-decoration:underline" onclick="viewBlueprint('${order.blueprint}')">📄 查看图纸</span>` : '';
+      const special = order && order.special ? `<span>要求：${escapeHtml(order.special)}</span>` : '';
+      return `<div class="task-card ${t.done?'done':''}">
+        <div class="task-checkbox ${t.done?'checked':''}" onclick="toggleTask('${t.id}')"></div>
+        <div class="task-info">
+          <div class="task-desc">${escapeHtml(t.desc)}</div>
+          <div class="task-meta">
+            ${orderLink}
+            ${bead}
+            ${iron}
+            ${deadline}
+            ${special}
+            ${bp}
+            ${t.notes ? `<span>📝 ${escapeHtml(t.notes)}</span>` : ''}
+          </div>
+        </div>
+        <div class="task-actions">
+          <button class="btn-icon" onclick="deleteTask('${t.id}')" title="删除">🗑️</button>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // progress
+  const done = tasks.filter(t => t.done).length;
+  const total = tasks.length;
+  document.getElementById('taskProgressText').textContent = `${done} / ${total}`;
+  document.getElementById('taskProgressFill').style.width = total ? `${(done/total*100)}%` : '0%';
+}
+
+function openTaskModal(prefillDesc, prefillOrderId) {
+  const modal = document.getElementById('taskModal');
+  document.getElementById('taskForm').reset();
+  document.getElementById('ft-date').value = state.currentTaskDate;
+
+  // populate order options
+  const sel = document.getElementById('ft-orderId');
+  sel.innerHTML = '<option value="">无关联</option>' +
+    state.orders.map(o => `<option value="${o.id}">${escapeHtml(o.customer)} - ${escapeHtml(o.product)}</option>`).join('');
+
+  if (prefillDesc) document.getElementById('ft-desc').value = prefillDesc;
+  if (prefillOrderId) {
+    sel.value = prefillOrderId;
+    const o = state.orders.find(x => x.id === prefillOrderId);
+    if (o && o.beadCount) document.getElementById('ft-estCount').value = o.beadCount;
+  }
+  modal.classList.add('show');
+}
+
+function closeTaskModal() {
+  document.getElementById('taskModal').classList.remove('show');
+}
+
+function saveTask() {
+  const desc = document.getElementById('ft-desc').value.trim();
+  const date = document.getElementById('ft-date').value;
+  if (!desc) { showToast('请填写任务描述'); return; }
+  if (!date) { showToast('请选择日期'); return; }
+
+  const task = {
+    id: genId('tsk'),
+    date,
+    desc,
+    orderId: document.getElementById('ft-orderId').value || null,
+    estCount: Number(document.getElementById('ft-estCount').value) || 0,
+    notes: document.getElementById('ft-notes').value.trim(),
+    done: false,
+    createdAt: new Date().toISOString()
+  };
+  state.tasks.push(task);
+  saveState();
+  closeTaskModal();
+  state.currentTaskDate = date;
+  renderTasks();
+  showToast('✅ 任务已添加');
+}
+
+function quickAddTask(orderId) {
+  const o = state.orders.find(x => x.id === orderId);
+  if (!o) return;
+  const desc = `制作：${o.product}（${o.customer}）`;
+  openTaskModal(desc, orderId);
+}
+
+function toggleTask(id) {
+  const t = state.tasks.find(x => x.id === id);
+  if (!t) return;
+  t.done = !t.done;
+  saveState();
+  renderTasks();
+  showToast(t.done ? '🎉 任务完成' : '已取消完成');
+}
+
+function deleteTask(id) {
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  saveState();
+  renderTasks();
+  showToast('任务已删除');
+}
+
+// ====== Stats ======
+function renderStats() {
+  const orders = state.orders;
+  const validOrders = orders.filter(o => o.status !== 'returned');
+  const returnedCount = orders.filter(o => o.status === 'returned').length;
+  const returnedLoss = orders.filter(o => o.status === 'returned')
+    .reduce((s,o) => s + ((Number(o.price)||0) - (Number(o.cost)||0)), 0);
+  const revenue = validOrders.reduce((s,o) => s + (Number(o.price)||0), 0);
+  const cost = validOrders.reduce((s,o) => s + (Number(o.cost)||0), 0);
+  const profit = revenue - cost;
+  const margin = revenue ? ((profit/revenue)*100).toFixed(1) : 0;
+  const avg = validOrders.length ? (profit/validOrders.length).toFixed(2) : 0;
+
+  document.getElementById('statRevenue').textContent = formatMoney(revenue);
+  document.getElementById('statCost').textContent = formatMoney(cost);
+  document.getElementById('statProfit').textContent = formatMoney(profit);
+  document.getElementById('statProfitMargin').textContent = `利润率 ${margin}%${returnedCount ? `（已扣除${returnedCount}单退货，损失${formatMoney(returnedLoss)}）` : ''}`;
+  document.getElementById('statTotalOrders').textContent = orders.length;
+  document.getElementById('statAvgProfit').textContent = `平均利润 ${formatMoney(avg)}/单`;
+
+  // status chart
+  const statusMap = { pending:'待制作', progress:'制作中', shipped:'已发货', received:'已签收', returned:'已退货' };
+  const statusColors = { pending:'#3b82f6', progress:'#f59e0b', shipped:'#06b6d4', received:'#10b981', returned:'#ef4444' };
+  const statusCounts = {};
+  orders.forEach(o => { statusCounts[o.status] = (statusCounts[o.status]||0) + 1; });
+  const maxSC = Math.max(1, ...Object.values(statusCounts));
+
+  document.getElementById('statusChart').innerHTML = Object.keys(statusMap).map(k => {
+    const count = statusCounts[k] || 0;
+    const pct = (count/maxSC*100).toFixed(0);
+    return `<div class="bar-row">
+      <div class="bar-label">${statusMap[k]}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${statusColors[k]}">${count>0?count:''}</div></div>
+      <div class="bar-val">${count} 单</div>
+    </div>`;
+  }).join('');
+
+  // product profit chart (excludes returned orders)
+  const productProfits = {};
+  validOrders.forEach(o => {
+    const p = (Number(o.price)||0) - (Number(o.cost)||0);
+    if (!productProfits[o.product]) productProfits[o.product] = { profit:0, count:0 };
+    productProfits[o.product].profit += p;
+    productProfits[o.product].count += 1;
+  });
+  const topProducts = Object.entries(productProfits)
+    .sort((a,b) => b[1].profit - a[1].profit)
+    .slice(0, 5);
+  const maxPP = Math.max(1, ...topProducts.map(([_,v]) => v.profit));
+  const colors = ['#6366f1','#8b5cf6','#ec4899','#f59e0b','#10b981'];
+
+  if (topProducts.length === 0) {
+    document.getElementById('productChart').innerHTML = '<div class="text-muted" style="text-align:center;padding:20px">暂无数据</div>';
+  } else {
+    document.getElementById('productChart').innerHTML = topProducts.map(([name, data], i) => {
+      const pct = (data.profit/maxPP*100).toFixed(0);
+      return `<div class="bar-row">
+        <div class="bar-label">${escapeHtml(name.length>10?name.slice(0,10)+'...':name)}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${colors[i]}">${data.profit>0?formatMoney(data.profit):''}</div></div>
+        <div class="bar-val">${data.count}单</div>
+      </div>`;
+    }).join('');
+  }
+
+  // task completion chart (last 7 days)
+  const taskChart = document.getElementById('taskChart');
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    days.push(formatDate(d));
+  }
+  const taskStats = days.map(d => {
+    const ts = state.tasks.filter(t => t.date === d);
+    const done = ts.filter(t => t.done).length;
+    return { date: d, done, total: ts.length };
+  });
+  const maxTask = Math.max(1, ...taskStats.map(t => t.total));
+  taskChart.innerHTML = taskStats.map(t => {
+    const pct = (t.total/maxTask*100).toFixed(0);
+    const d = new Date(t.date);
+    const wd = ['日','一','二','三','四','五','六'][d.getDay()];
+    const isToday = t.date === formatDate(new Date());
+    const label = isToday ? '今天' : `${d.getMonth()+1}/${d.getDate()} 周${wd}`;
+    return `<div class="bar-row">
+      <div class="bar-label">${label}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${t.total?t.done===t.total?'#10b981':'#f59e0b':'#e5e7eb'}">${t.total>0?t.done+'/'+t.total:''}</div></div>
+      <div class="bar-val">${t.done}/${t.total}</div>
+    </div>`;
+  }).join('');
+}
+
+// ====== Header Stats ======
+function updateHeaderStats() {
+  const pending = state.orders.filter(o => o.status === 'pending').length;
+  const shipping = state.orders.filter(o => o.status === 'progress' || o.status === 'shipped').length;
+  const received = state.orders.filter(o => o.status === 'received').length;
+  const returned = state.orders.filter(o => o.status === 'returned').length;
+
+  const now = new Date();
+  const monthProfit = state.orders
+    .filter(o => {
+      if (o.status === 'returned') return false;
+      const ot = new Date(o.orderTime);
+      return ot.getMonth() === now.getMonth() && ot.getFullYear() === now.getFullYear();
+    })
+    .reduce((s,o) => s + ((Number(o.price)||0) - (Number(o.cost)||0)), 0);
+
+  document.getElementById('hp-pending').textContent = pending;
+  document.getElementById('hp-shipping').textContent = shipping;
+  document.getElementById('hp-received').textContent = received;
+  document.getElementById('hp-returned').textContent = returned;
+  document.getElementById('hp-profit').textContent = monthProfit.toFixed(0);
+}
+
+// ====== Settings ======
+function exportData() {
+  const data = {
+    exportedAt: new Date().toISOString(),
+    orders: state.orders,
+    tasks: state.tasks
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `拼豆工作台_${formatDate(new Date())}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✅ 数据已导出');
+}
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.orders && !data.tasks) throw new Error('格式不对');
+      if (!confirm('导入将覆盖当前所有数据，确定继续吗？')) return;
+      state.orders = data.orders || [];
+      state.tasks = data.tasks || [];
+      saveState();
+      renderOrders();
+      renderTasks();
+      renderStats();
+      updateHeaderStats();
+      showToast('✅ 数据已导入');
+    } catch(err) {
+      showToast('⚠️ 文件格式错误');
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+function clearAllData() {
+  if (!confirm('⚠️ 确定要清空所有订单和任务吗？\n此操作不可恢复！')) return;
+  if (!confirm('再次确认：真的要清空全部数据吗？')) return;
+  state.orders = [];
+  state.tasks = [];
+  saveState();
+  renderOrders();
+  renderTasks();
+  renderStats();
+  updateHeaderStats();
+  showToast('已清空所有数据');
+}
+
+function loadSampleData() {
+  if (state.orders.length > 0 && !confirm('当前已有数据，加载示例将覆盖，确定吗？')) return;
+  state.orders = getSampleOrders();
+  state.tasks = getSampleTasks();
+  saveState();
+  renderOrders();
+  renderTasks();
+  renderStats();
+  updateHeaderStats();
+  showToast('✅ 示例数据已加载');
+}
+
+function getSampleOrders() {
+  const now = new Date();
+  const iso = d => new Date(d).toISOString();
+  const dtLocal = d => toLocalDateTimeInput(d);
+  const dl = d => formatDate(new Date(d));
+  return [
+    {
+      id: 'sample1', orderNo: 'PD20260818001', customer: '小美',
+      orderTime: dtLocal(new Date(now.getTime() - 2*86400000 + 5*3600000)),
+      deadline: dl(now.getTime() + 2*86400000),
+      product: '皮卡丘（15cm）', iron: '中烫（正面）',
+      price: 68, cost: 25, beadCount: 1200, status: 'progress',
+      special: '背后加磁铁', blueprint: '',
+      shipTime: '', receiveTime: '', notes: '客户很喜欢这个款，做好一点',
+      createdAt: iso(now)
+    },
+    {
+      id: 'sample2', orderNo: 'PD20260819002', customer: '阿杰',
+      orderTime: dtLocal(new Date(now.getTime() - 1*86400000 + 2*3600000)),
+      deadline: dl(now.getTime() + 1*86400000),
+      product: '星之卡比（10cm）', iron: '轻烫（正面）',
+      price: 45, cost: 18, beadCount: 800, status: 'shipped',
+      special: '', blueprint: '', shipTime: dtLocal(now), receiveTime: '',
+      notes: '', createdAt: iso(now)
+    },
+    {
+      id: 'sample3', orderNo: 'PD20260820003', customer: '甜甜圈',
+      orderTime: dtLocal(now),
+      deadline: dl(now.getTime() + 4*86400000),
+      product: '柴犬表情包（5cm×4）', iron: '双面烫',
+      price: 88, cost: 32, beadCount: 1600, status: 'pending',
+      special: '四个表情各不同，要做成冰箱贴套装', blueprint: '',
+      shipTime: '', receiveTime: '', notes: '',
+      createdAt: iso(now)
+    },
+    {
+      id: 'sample4', orderNo: 'PD20260815004', customer: '林同学',
+      orderTime: dtLocal(new Date(now.getTime() - 5*86400000)),
+      deadline: dl(now.getTime() - 2*86400000),
+      product: '哆啦A梦（12cm）', iron: '重烫（正面）',
+      price: 55, cost: 20, beadCount: 1000, status: 'received',
+      special: '加挂钩可以挂', blueprint: '',
+      shipTime: dtLocal(new Date(now.getTime() - 3*86400000)),
+      receiveTime: dtLocal(new Date(now.getTime() - 1*86400000)),
+      notes: '好评客户，回头客', createdAt: iso(now)
+    },
+    {
+      id: 'sample5', orderNo: 'PD20260820005', customer: '草莓酱',
+      orderTime: dtLocal(now),
+      deadline: dl(now.getTime() + 5*86400000),
+      product: '定制情侣头像（20cm）', iron: '双面烫',
+      price: 158, cost: 60, beadCount: 3500, status: 'pending',
+      special: '按提供的照片做，女生头发颜色改为粉色', blueprint: '',
+      shipTime: '', receiveTime: '', notes: '大单，优先安排',
+      createdAt: iso(now)
+    },
+    {
+      id: 'sample6', orderNo: 'PD20260812006', customer: '柚子茶',
+      orderTime: dtLocal(new Date(now.getTime() - 8*86400000)),
+      deadline: dl(new Date(now.getTime() - 5*86400000)),
+      product: '小熊维尼（8cm）', iron: '中烫（正面）',
+      price: 38, cost: 15, beadCount: 600, status: 'returned',
+      special: '', blueprint: '',
+      shipTime: dtLocal(new Date(now.getTime() - 6*86400000)),
+      receiveTime: dtLocal(new Date(now.getTime() - 4*86400000)),
+      returnTime: dtLocal(new Date(now.getTime() - 3*86400000)),
+      returnReason: '颜色有色差，客户不满意',
+      notes: '已退款，豆子已回收',
+      createdAt: iso(now)
+    }
+  ];
+}
+
+function getSampleTasks() {
+  const today = formatDate(new Date());
+  const now = new Date().toISOString();
+  return [
+    { id:'st1', date: today, desc:'完成皮卡丘主体拼豆（头部+身体）', orderId:'sample1', estCount:1200, done:false, notes:'先拼轮廓再填色', createdAt: now },
+    { id:'st2', date: today, desc:'打包星之卡比准备发货', orderId:'sample2', estCount:0, done:true, notes:'气泡膜+硬纸板', createdAt: now },
+    { id:'st3', date: today, desc:'整理拼豆库存，补充白色和黑色', orderId:null, estCount:0, done:false, notes:'', createdAt: now }
+  ];
+}
+
+// ====== Init ======
+async function init() {
+  await loadState();
+  if (state.orders.length === 0 && state.tasks.length === 0) {
+    state.orders = getSampleOrders();
+    state.tasks = getSampleTasks();
+    saveState();
+  }
+  renderOrders();
+  renderTasks();
+  updateHeaderStats();
+
+  // keyboard shortcuts
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      closeOrderModal();
+      closeTaskModal();
+      closeBlueprintViewer();
+    }
+    if (e.key === 'n' && e.ctrlKey) {
+      e.preventDefault();
+      openOrderModal();
+    }
+  });
+}
+
+init();
+</script>
+</body>
+</html>
